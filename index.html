@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAFEZONE ESPORTS — Admin Push & Live Voice Panel</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: #060913;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 490px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1.5px solid #00f5d4;
+      box-shadow: 0 0 22px rgba(0, 245, 212, 0.2);
+    }
+    .card.voice-card {
+      border-color: #a855f7;
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.22);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+    }
+    .header h2 {
+      font-size: 18px;
+      background: linear-gradient(90deg, #00f5d4, #00bbf9, #f15bb5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #00f5d4, #00bbf9);
+      color: #020617;
+      border-color: transparent;
+    }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; margin-top: 10px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: #00f5d4; }
+    textarea { resize: vertical; min-height: 75px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { color: #020617; background: linear-gradient(90deg, #00f5d4, #00bbf9); }
+    .btn-voice-all { color: #fff; background: linear-gradient(90deg, #9333ea, #ec4899); }
+    .btn-voice-single { color: #020617; background: linear-gradient(90deg, #38bdf8, #34d399); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* FULL LIVE VOICE CALL MODAL POPUP */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .call-popup {
+      width: 100%;
+      max-width: 440px;
+      background: #0b1120;
+      border: 2px solid #00f5d4;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 0 35px rgba(0, 245, 212, 0.35);
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .call-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .live-badge {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid #ef4444;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .call-timer { font-size: 13px; font-weight: 700; color: #00f5d4; }
+
+    /* TWO-COLUMN MONITOR (LEFT: ADMIN VOICE & NET | RIGHT: USER NET & STATUS) */
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .monitor-box {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .monitor-box h4 {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .voice-meter-bg {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .voice-meter-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, #00f5d4, #22c55e, #eab308);
+      transition: width 0.08s linear;
+    }
+    .stat-text { font-size: 12px; font-weight: 600; color: #f8fafc; margin-top: 4px; }
+    .net-good { color: #34d399; font-size: 12px; font-weight: 700; }
+    .net-slow { color: #f87171; font-size: 12px; font-weight: 700; }
+
+    /* BOTTOM LEFT MIC & RIGHT DISCONNECT CONTROLS */
+    .call-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .action-mic {
+      padding: 14px 10px;
+      border: none;
+      border-radius: 12px;
+      background: #00f5d4;
+      color: #020617;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .action-mic.muted {
+      background: #334155;
+      color: #f8fafc;
+    }
+    .action-end {
+      padding: 14px 10px;
+      border: none;
+      border-radius: 12px;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* ALERT MODAL */
+    .alert-box {
+      background: #0f172a;
+      border: 1.5px solid #00f5d4;
+      border-radius: 14px;
+      padding: 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .alert-box h3 { color: #00f5d4; margin-bottom: 8px; }
+    .alert-box p { color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
+    .alert-box button { padding: 8px 24px; border: none; border-radius: 8px; background: #00f5d4; color: #020617; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- SECTION 1: 1-SEC PUSH NOTIFICATION -->
+    <div class="card">
+      <div class="header">
+        <h2>🔥 SAFEZONE 1-SEC PUSH NOTIFICATION</h2>
+        <p>Instant Alert • Personal Message • Room ID & Password</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabGlobal" onclick="switchPushMode('global')">📢 All Users</button>
+        <button class="tab-btn" id="tabUser" onclick="switchPushMode('user')">👤 Personal</button>
+        <button class="tab-btn" id="tabMatch" onclick="switchPushMode('match')">🎮 Room ID</button>
+      </div>
+
+      <div id="singlePhoneBox" style="display: none;">
+        <label>Player Phone Number</label>
+        <input type="tel" id="targetPhone" placeholder="যেমন: 9876543210" />
+      </div>
+
+      <div id="matchBox" style="display: none;">
+        <label>Joined Players Phone Numbers (কমা বা নিচে নিচে দিন)</label>
+        <textarea id="joinedPhones" style="min-height: 55px;" placeholder="9876543210, 9123456789"></textarea>
+        <div class="row-2">
+          <div>
+            <label>Room ID</label>
+            <input type="text" id="roomId" placeholder="4829104" />
+          </div>
+          <div>
+            <label>Room Password</label>
+            <input type="text" id="roomPass" placeholder="7788" />
+          </div>
+        </div>
+      </div>
+
+      <label>Notification Title</label>
+      <input type="text" id="notifTitle" value="🔥 SAFEZONE ESPORTS ALERT" />
+
+      <label>Notification Message</label>
+      <textarea id="notifMessage" placeholder="মেসেজ লিখুন..."></textarea>
+
+      <button class="btn btn-primary" id="sendBtn" onclick="sendPush()">🚀 SEND 1-SEC NOTIFICATION</button>
+    </div>
+
+    <!-- SECTION 2: LIVE VOICE INTERCOM CONTROLLER -->
+    <div class="card voice-card">
+      <div class="header">
+        <h2>🎙️ LIVE VOICE CALL & BROADCAST</h2>
+        <p>All Users Broadcast বা Single User Direct Two-Way Voice</p>
+      </div>
+
+      <label>Personal User Phone Number (শুধু পার্সোনাল ভয়েসের জন্য)</label>
+      <input type="tel" id="voiceSinglePhone" placeholder="পার্সোনাল ইউজারের ফোন নম্বর লিখুন..." />
+
+      <label>User Mic Permission (ইউজার কথা বলতে পারবে কি না)</label>
+      <select id="initialMicPerm">
+        <option value="true">🎤 Allow User Mic (ইউজার মাইক খুলে কথা বলতে পারবে)</option>
+        <option value="false">🔇 Mute Users (শুধু অ্যাডমিনের কথা শুনবে)</option>
+      </select>
+
+      <div class="row-2" style="margin-top: 6px;">
+        <button class="btn btn-voice-all" onclick="initiateVoiceCall('all')">📢 ALL USERS VOICE</button>
+        <button class="btn btn-voice-single" onclick="initiateVoiceCall('single')">👤 PERSONAL VOICE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL LIVE CALL POPUP MODAL -->
+  <div class="modal-overlay" id="liveCallModal">
+    <div class="call-popup">
+      <div class="call-top">
+        <span class="live-badge" id="callModeBadge">🔴 LIVE VOICE</span>
+        <span class="call-timer" id="callTimer">00:00</span>
+      </div>
+
+      <!-- LEFT & RIGHT LIVE MONITOR -->
+      <div class="monitor-grid">
+        <!-- LEFT SIDE: ADMIN VOICE GOING STATUS & ADMIN NET SPEED -->
+        <div class="monitor-box">
+          <h4>📤 আপনার ভয়েস ও নেট</h4>
+          <div class="voice-meter-bg">
+            <div class="voice-meter-fill" id="voiceMeterFill"></div>
+          </div>
+          <div class="stat-text" id="voiceGoingText">🎤 কথা বলুন (যাচ্ছে...)</div>
+          <div class="net-good" id="adminNetText" style="margin-top: 6px;">⚡ আপনার নেট: মাপা হচ্ছে...</div>
+        </div>
+
+        <!-- RIGHT SIDE: USER CONNECTION & USER NET SPEED -->
+        <div class="monitor-box">
+          <h4>📥 ইউজার নেট ও স্ট্যাটাস</h4>
+          <div class="stat-text" id="userConnState">⏳ কানেক্ট হচ্ছে...</div>
+          <div class="net-good" id="userNetText" style="margin-top: 8px;">📶 স্পিড চেক হচ্ছে...</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 6px;" id="activePlayersCount">Connected: 0</div>
+        </div>
+      </div>
+
+      <!-- LIVE USER MIC CONTROL INSIDE POPUP -->
+      <div style="background: #020617; padding: 10px; border-radius: 10px; border: 1px solid #1e293b;">
+        <label style="margin-top: 0;">Live User Mic Control (কল চলাকালীন বদলান)</label>
+        <select id="liveMicControl" onchange="toggleLiveUserMic()">
+          <option value="true">🎤 User Mic Allowed (কথা বলতে পারবে)</option>
+          <option value="false">🔇 User Mic Muted (বন্ধ থাকবে)</option>
+        </select>
+      </div>
+
+      <div id="remoteAudios"></div>
+
+      <!-- BOTTOM LEFT: OPEN/MUTE MIC | BOTTOM RIGHT: DISCONNECT -->
+      <div class="call-actions">
+        <button class="action-mic" id="adminMicBtn" onclick="toggleAdminMic()">🎤 MIC ON (কথা বলুন)</button>
+        <button class="action-end" onclick="disconnectVoiceCall()">🔴 DISCONNECT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS ALERT POPUP -->
+  <div class="modal-overlay" id="statusModal">
+    <div class="alert-box">
+      <h3 id="stTitle">Status</h3>
+      <p id="stMsg">Message</p>
+      <button onclick="document.getElementById('statusModal').style.display='none'">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://pro-esports-saharaj-default-rtdb.asia-southeast1.firebasedatabase.app";
+    let pushMode = "global";
+
+    // Voice Engine Variables
+    let adminPeer = null;
+    let adminStream = null;
+    let audioCtx = null;
+    let analyser = null;
+    let meterAnimId = null;
+    let timerInterval = null;
+    let netCheckInterval = null;
+    let callSeconds = 0;
+    let currentSessionId = "";
+    let isAdminMicMuted = false;
+    let connectedPeersCount = 0;
+    let lastAudioPacketTime = 0;
+
+    function switchPushMode(mode) {
+      pushMode = mode;
+      ["tabGlobal", "tabUser", "tabMatch"].forEach(id => document.getElementById(id).classList.remove("active"));
+      if (mode === "global") document.getElementById("tabGlobal").classList.add("active");
+      if (mode === "user") document.getElementById("tabUser").classList.add("active");
+      if (mode === "match") document.getElementById("tabMatch").classList.add("active");
+
+      document.getElementById("singlePhoneBox").style.display = (mode === "user") ? "block" : "none";
+      document.getElementById("matchBox").style.display = (mode === "match") ? "block" : "none";
+    }
+
+    function showStatus(title, msg) {
+      document.getElementById("stTitle").innerText = title;
+      document.getElementById("stMsg").innerText = msg;
+      document.getElementById("statusModal").style.display = "flex";
+    }
+
+    // 1. SEND 1-SEC PUSH NOTIFICATION
+    async function sendPush() {
+      const title = document.getElementById("notifTitle").value.trim();
+      const message = document.getElementById("notifMessage").value.trim();
+      const btn = document.getElementById("sendBtn");
+      if (!title) return showStatus("⚠️ টাইটেল দিন", "Notification Title ফাঁকা রাখা যাবে না।");
+
+      const now = Date.now();
+      const uniqueId = "push_" + now + "_" + Math.floor(Math.random() * 1000);
+      btn.disabled = true; btn.innerText = "⏳ পাঠানো হচ্ছে...";
+
+      try {
+        if (pushMode === "global") {
+          if (!message) throw new Error("মেসেজ লিখুন।");
+          await fetch(`${DB_URL}/app_config/global_notifications/${uniqueId}.json`, {
+            method: "PUT", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, message, timestamp: now })
+          });
+          showStatus("✅ পাঠানো হয়েছে!", "১ সেকেন্ডের মধ্যে সব ইউজারের ফোনে পৌঁছে যাবে।");
+        } else if (pushMode === "user") {
+          const phone = document.getElementById("targetPhone").value.trim();
+          if (!phone || !message) throw new Error("ফোন নম্বর এবং মেসেজ দিন।");
+          await fetch(`${DB_URL}/users/${encodeURIComponent(phone)}/notifications/${uniqueId}.json`, {
+            method: "PUT", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, message, timestamp: now })
+          });
+          showStatus("✅ পার্সোনাল মেসেজ পাঠানো হয়েছে!", `${phone} নম্বরে ১ সেকেন্ডের মধ্যে পৌঁছে যাবে।`);
+        } else if (pushMode === "match") {
+          const rawPhones = document.getElementById("joinedPhones").value.trim();
+          const roomId = document.getElementById("roomId").value.trim();
+          const roomPass = document.getElementById("roomPass").value.trim();
+          if (!rawPhones || !roomId || !roomPass) throw new Error("প্লেয়ার নম্বর, Room ID ও Password দিন।");
+          const phoneList = rawPhones.split(/[\s,]+/).map(p => p.trim()).filter(p => p.length >= 6);
+          const fullRoomMsg = `Room ID: ${roomId} | Pass: ${roomPass}` + (message ? `\n${message}` : "");
+          await Promise.all(phoneList.map(p =>
+            fetch(`${DB_URL}/users/${encodeURIComponent(p)}/notifications/${uniqueId}.json`, {
+              method: "PUT", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ title, message: fullRoomMsg, timestamp: now })
+            })
+          ));
+          showStatus("✅ রুম আইডি পাঠানো হয়েছে!", `${phoneList.length} জন প্লেয়ারকে ১ সেকেন্ডে পাঠানো হয়েছে।`);
+        }
+        document.getElementById("notifMessage").value = "";
+      } catch (err) {
+        showStatus("⚠️ এরর", err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = "🚀 SEND 1-SEC NOTIFICATION";
+      }
+    }
+
+    // 2. INITIATE LIVE VOICE CALL (ALL OR PERSONAL)
+    async function initiateVoiceCall(mode) {
+      const targetPhone = document.getElementById("voiceSinglePhone").value.trim();
+      const allowMic = document.getElementById("initialMicPerm").value === "true";
+
+      if (mode === "single" && !targetPhone) {
+        return showStatus("⚠️ নম্বর দিন", "পার্সোনাল ভয়েস কল করতে ইউজারের ফোন নম্বরটি দিন।");
+      }
+
+      try {
+        adminStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        return showStatus("⚠️ মাইক অনুমতি দিন", "ব্রাউজারে মাইক্রোফোন পারমিশন Allow করুন।");
+      }
+
+      // Open Full Popup Immediately
+      document.getElementById("liveCallModal").style.display = "flex";
+      document.getElementById("callModeBadge").innerText = (mode === "all") ? "📢 ALL USERS LIVE" : `👤 ${targetPhone}`;
+      document.getElementById("liveMicControl").value = String(allowMic);
+      document.getElementById("userConnState").innerText = "⏳ ইউজার কানেক্ট হচ্ছে...";
+      document.getElementById("userNetText").innerText = "📶 স্পিড চেক হচ্ছে...";
+      document.getElementById("userNetText").className = "net-good";
+
+      isAdminMicMuted = false;
+      connectedPeersCount = 0;
+      updateAdminMicUI();
+      startVoiceLevelMeter(adminStream);
+      startTimerAndNetMonitor();
+
+      currentSessionId = String(Date.now());
+      const adminPeerId = "sz_admin_" + currentSessionId;
+
+      if (adminPeer) { try { adminPeer.destroy(); } catch (e) {} }
+      adminPeer = new Peer(adminPeerId);
+
+      adminPeer.on("open", async () => {
+        await fetch(`${DB_URL}/app_config/live_voice_call.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            active: true,
+            session_id: currentSessionId,
+            target: mode === "all" ? "all" : targetPhone,
+            allow_mic: allowMic,
+            timestamp: Date.now()
+          })
+        });
+      });
+
+      adminPeer.on("call", (incomingCall) => {
+        incomingCall.answer(adminStream);
+        connectedPeersCount++;
+        lastAudioPacketTime = Date.now();
+
+        document.getElementById("userConnState").innerText = "✅ ইউজার কানেক্টেড!";
+        document.getElementById("activePlayersCount").innerText = `Connected Users: ${connectedPeersCount}`;
+
+        // Monitor User WebRTC Connection & Speed
+        if (incomingCall.peerConnection) {
+          const pc = incomingCall.peerConnection;
+          const statsTimer = setInterval(async () => {
+            if (!currentSessionId || pc.connectionState === "closed") {
+              clearInterval(statsTimer);
+              return;
+            }
+            try {
+              const stats = await pc.getStats();
+              stats.forEach(report => {
+                if (report.type === "candidate-pair" && report.state === "succeeded") {
+                  const rttMs = Math.round((report.currentRoundTripTime || 0) * 1000);
+                  const userNetEl = document.getElementById("userNetText");
+                  if (rttMs > 350 || pc.iceConnectionState === "disconnected") {
+                    userNetEl.className = "net-slow";
+                    userNetEl.innerText = `⚠️ ইউজারের নেট স্লো আছে (${rttMs} ms)`;
+                  } else {
+                    userNetEl.className = "net-good";
+                    userNetEl.innerText = `⚡ ইউজার নেট ফাস্ট (${rttMs} ms)`;
+                  }
+                }
+              });
+            } catch (e) {}
+          }, 2000);
+        }
+
+        incomingCall.on("stream", (playerStream) => {
+          const aud = document.createElement("audio");
+          aud.srcObject = playerStream;
+          aud.autoplay = true;
+          document.getElementById("remoteAudios").appendChild(aud);
+        });
+
+        incomingCall.on("close", () => {
+          connectedPeersCount = Math.max(0, connectedPeersCount - 1);
+          document.getElementById("activePlayersCount").innerText = `Connected Users: ${connectedPeersCount}`;
+          if (connectedPeersCount === 0) {
+            document.getElementById("userConnState").innerText = "⚠️ ইউজার ডিসকানেক্টেড";
+          }
+        });
+      });
+    }
+
+    // LIVE VOICE LEVEL BAR (SHOWS YOUR VOICE IS GOING)
+    function startVoiceLevelMeter(stream) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        function updateMeter() {
+          if (!analyser) return;
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
+          const pct = isAdminMicMuted ? 0 : Math.min(100, Math.round(avg * 2.2));
+          document.getElementById("voiceMeterFill").style.width = pct + "%";
+
+          const goingEl = document.getElementById("voiceGoingText");
+          if (isAdminMicMuted) {
+            goingEl.innerText = "🔇 আপনার মাইক মিউট করা";
+            goingEl.style.color = "#94a3b8";
+          } else if (pct > 12) {
+            goingEl.innerText = "🔊 ভয়েস যাচ্ছে (Live Audio)";
+            goingEl.style.color = "#34d399";
+          } else {
+            goingEl.innerText = "🎤 মাইক চালু (কথা বলুন)";
+            goingEl.style.color = "#e2e8f0";
+          }
+          meterAnimId = requestAnimationFrame(updateMeter);
+        }
+        updateMeter();
+      } catch (e) {}
+    }
+
+    // ADMIN & USER NETWORK SPEED + CALL TIMER
+    function startTimerAndNetMonitor() {
+      callSeconds = 0;
+      clearInterval(timerInterval);
+      clearInterval(netCheckInterval);
+
+      timerInterval = setInterval(() => {
+        callSeconds++;
+        const mins = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+        const secs = String(callSeconds % 60).padStart(2, "0");
+        document.getElementById("callTimer").innerText = `${mins}:${secs}`;
+      }, 1000);
+
+      netCheckInterval = setInterval(async () => {
+        const t0 = performance.now();
+        try {
+          await fetch(`${DB_URL}/app_config/live_voice_call/active.json`, { cache: "no-store" });
+          const ping = Math.round(performance.now() - t0);
+          const speedMbps = navigator.connection ? (navigator.connection.downlink || "N/A") : "Good";
+          const adminNetEl = document.getElementById("adminNetText");
+          if (ping > 450) {
+            adminNetEl.className = "net-slow";
+            adminNetEl.innerText = `⚠️ আপনার নেট স্লো (${ping}ms)`;
+          } else {
+            adminNetEl.className = "net-good";
+            adminNetEl.innerText = `⚡ আপনার নেট: ${ping}ms (${speedMbps} Mbps)`;
+          }
+        } catch (e) {
+          document.getElementById("adminNetText").className = "net-slow";
+          document.getElementById("adminNetText").innerText = "⚠️ নেটওয়ার্ক বিচ্ছিন্ন!";
+        }
+      }, 2500);
+    }
+
+    // TOGGLE ADMIN MIC (BOTTOM LEFT)
+    function toggleAdminMic() {
+      if (!adminStream) return;
+      isAdminMicMuted = !isAdminMicMuted;
+      adminStream.getAudioTracks().forEach(track => {
+        track.enabled = !isAdminMicMuted;
+      });
+      updateAdminMicUI();
+    }
+
+    function updateAdminMicUI() {
+      const btn = document.getElementById("adminMicBtn");
+      if (isAdminMicMuted) {
+        btn.innerText = "🔇 MIC OFF (খুলুন)";
+        btn.classList.add("muted");
+      } else {
+        btn.innerText = "🎤 MIC ON (কথা বলুন)";
+        btn.classList.remove("muted");
+      }
+    }
+
+    // LIVE USER MIC CONTROL
+    async function toggleLiveUserMic() {
+      if (!currentSessionId) return;
+      const allowMic = document.getElementById("liveMicControl").value === "true";
+      await fetch(`${DB_URL}/app_config/live_voice_call/allow_mic.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(allowMic)
+      });
+    }
+
+    // DISCONNECT CALL (BOTTOM RIGHT)
+    async function disconnectVoiceCall() {
+      clearInterval(timerInterval);
+      clearInterval(netCheckInterval);
+      if (meterAnimId) cancelAnimationFrame(meterAnimId);
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      analyser = null;
+
+      await fetch(`${DB_URL}/app_config/live_voice_call.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active: false, session_id: "", target: "all", allow_mic: false })
+      });
+
+      if (adminStream) { adminStream.getTracks().forEach(t => t.stop()); adminStream = null; }
+      if (adminPeer) { try { adminPeer.destroy(); } catch (e) {} adminPeer = null; }
+      document.getElementById("remoteAudios").innerHTML = "";
+      currentSessionId = "";
+
+      document.getElementById("liveCallModal").style.display = "none";
+    }
+  </script>
+</body>
+</html>
