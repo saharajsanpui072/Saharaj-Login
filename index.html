@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONI VIP - Key Admin Panel</title>
+
+  <!-- Official Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --card-2: #1b2230;
+      --gold: #ffb300;
+      --gold-bright: #ffd700;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2b3548;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: radial-gradient(circle at top, #171f2e 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .header h1 { margin: 0; font-size: 20px; color: var(--gold-bright); letter-spacing: 0.5px; }
+    .header p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .badge {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-err {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 760px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      color: var(--gold-bright);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .plan-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .plan-btn.active, .plan-btn:hover {
+      border-color: var(--gold);
+      background: rgba(255, 179, 0, 0.15);
+      color: var(--gold-bright);
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-gold { background: var(--gold); color: #0b0e14; width: 100%; }
+    .btn-gold:hover { background: var(--gold-bright); }
+    .btn-sub { background: var(--card-2); color: var(--gold-bright); border: 1px solid var(--border); }
+    .btn-green { background: #16a34a; color: #fff; padding: 6px 10px; font-size: 11px; }
+    .btn-amber { background: #d97706; color: #fff; padding: 6px 10px; font-size: 11px; }
+    .btn-red { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 11px; }
+    .btn-copy { background: #2563eb; color: #fff; padding: 6px 10px; font-size: 11px; }
+    .input-group { display: flex; gap: 8px; align-items: stretch; margin-bottom: 14px; }
+    .input-group input { margin-bottom: 0; flex: 1; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--gold-bright); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .key-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .key-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .key-code { font-weight: 800; font-size: 14px; color: var(--gold-bright); letter-spacing: 0.4px; }
+    .pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .pill-ok { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .pill-off { background: rgba(239,68,68,0.16); color: #f87171; }
+    .key-meta { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .key-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #0b0e14;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>⚡ SONI VIP KEY ADMIN PANEL</h1>
+        <p>Database: saharajpaidhack-default-rtdb • Support: +91 6289600365</p>
+      </div>
+      <div class="badge" id="connBadge">● CONNECTING...</div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>🔑 Create New License Key</h2>
+
+        <label>Quick Plan Presets</label>
+        <div class="row-3">
+          <div class="plan-btn active" onclick="selectPlan(30, 500, this)">1 Month<br/>₹500</div>
+          <div class="plan-btn" onclick="selectPlan(60, 1000, this)">2 Months<br/>₹1000</div>
+          <div class="plan-btn" onclick="selectPlan(90, 1200, this)">3 Months<br/>₹1200</div>
+        </div>
+
+        <label>License Key Code</label>
+        <div class="input-group">
+          <input type="text" id="keyInput" placeholder="e.g. SONI-VIP-30D" />
+          <button type="button" class="btn btn-sub" onclick="generateRandomKey()">🎲 Auto</button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>Duration Value</label>
+            <input type="number" id="durValue" value="30" min="1" oninput="syncCustomDateFromDuration()" />
+          </div>
+          <div>
+            <label>Duration Unit</label>
+            <select id="durUnit" onchange="syncCustomDateFromDuration()">
+              <option value="days" selected>Days</option>
+              <option value="hours">Hours</option>
+              <option value="minutes">Minutes (Test)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Exact Expiry Date &amp; Time (Editable)</label>
+        <input type="datetime-local" id="customExpiry" />
+
+        <label>Plan / Price Note</label>
+        <input type="text" id="planNote" value="1 Month Plan (₹500)" />
+
+        <button type="button" class="btn btn-gold" onclick="createKey()">🚀 CREATE &amp; SAVE KEY</button>
+      </div>
+
+      <div class="card">
+        <h2>📊 Keys Overview <button type="button" class="btn btn-sub" style="padding:5px 10px;font-size:11px;" onclick="manualRefresh()">↻ Refresh</button></h2>
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-num" id="totalCount">0</div>
+            <div class="stat-lbl">Total Keys</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="boundCount" style="color:#4ade80;">0</div>
+            <div class="stat-lbl">Device Locked</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="expiredCount" style="color:#f87171;">0</div>
+            <div class="stat-lbl">Expired / Off</div>
+          </div>
+        </div>
+
+        <label>Search Key or Device ID</label>
+        <input type="text" id="searchBox" placeholder="Type key name to filter..." oninput="renderKeys()" />
+
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+          • <b>Reset Device:</b> Clears bound device so user can log in on a new device.<br/>
+          • <b>Disable/Enable:</b> Instantly blocks or allows key access.<br/>
+          • <b>Live Sync:</b> Updates automatically in real time when keys change.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h2>🗂️ Generated Keys List</h2>
+      <div id="keysList">Connecting to Firebase...</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCw9qIC45W15JEPkL-41xYXeV24lp7yID8",
+      databaseURL: "https://saharajpaidhack-default-rtdb.firebaseio.com",
+      projectId: "saharajpaidhack",
+      storageBucket: "saharajpaidhack.firebasestorage.app",
+      messagingSenderId: "794941849672",
+      appId: "1:794941849672:android:37dcfbfefeb96ca8d0587d"
+    };
+
+    let db = null;
+    let keysRef = null;
+    let allKeysData = {};
+
+    function setBadge(ok, text) {
+      const b = document.getElementById("connBadge");
+      b.textContent = text;
+      b.className = ok ? "badge" : "badge badge-err";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function toLocalInputValue(ms) {
+      const d = new Date(ms);
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function syncCustomDateFromDuration() {
+      const val = Math.max(1, parseInt(document.getElementById("durValue").value || "1", 10));
+      const unit = document.getElementById("durUnit").value;
+      let mult = 86400000;
+      if (unit === "hours") mult = 3600000;
+      if (unit === "minutes") mult = 60000;
+      document.getElementById("customExpiry").value = toLocalInputValue(Date.now() + val * mult);
+    }
+
+    function selectPlan(days, price, el) {
+      document.querySelectorAll(".plan-btn").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      document.getElementById("durValue").value = days;
+      document.getElementById("durUnit").value = "days";
+      const months = days / 30;
+      document.getElementById("planNote").value = `${months} ${months > 1 ? "Months" : "Month"} Plan (₹${price})`;
+      syncCustomDateFromDuration();
+    }
+
+    function generateRandomKey() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let part = "";
+      for (let i = 0; i < 6; i++) part += chars[Math.floor(Math.random() * chars.length)];
+      const days = document.getElementById("durValue").value || "30";
+      document.getElementById("keyInput").value = `SONI-${days}D-${part}`;
+    }
+
+    function initFirebase() {
+      if (typeof firebase === "undefined") {
+        setBadge(false, "● SDK BLOCKED");
+        document.getElementById("keysList").innerHTML =
+          `<div style="color:#f87171;font-size:13px;">Firebase SDK failed to load. Please open this file in Google Chrome instead of HTML Editor preview.</div>`;
+        return;
+      }
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      db = firebase.database();
+      keysRef = db.ref("keys");
+
+      // Monitor real-time connection state
+      db.ref(".info/connected").on("value", (snap) => {
+        if (snap.val() === true) {
+          setBadge(true, "● CONNECTED (LIVE)");
+        } else {
+          setBadge(false, "● OFFLINE / CONNECTING");
+        }
+      });
+
+      // Listen for live updates on /keys
+      keysRef.on("value", (snapshot) => {
+        allKeysData = snapshot.val() || {};
+        renderKeys();
+      }, (err) => {
+        setBadge(false, "● DB ERROR");
+        document.getElementById("keysList").innerHTML =
+          `<div style="color:#f87171;font-size:13px;">Database Error: ${escapeHtml(err.message)}</div>`;
+      });
+    }
+
+    async function manualRefresh() {
+      if (!keysRef) return;
+      try {
+        const snap = await keysRef.once("value");
+        allKeysData = snap.val() || {};
+        renderKeys();
+        showToast("Synced with Firebase!");
+      } catch (e) {
+        showToast("Sync error: " + e.message);
+      }
+    }
+
+    async function createKey() {
+      if (!keysRef) {
+        showToast("Firebase not connected!");
+        return;
+      }
+      const keyCode = document.getElementById("keyInput").value.trim();
+      if (!keyCode) {
+        showToast("Please enter or generate a Key first!");
+        return;
+      }
+      if (/[.#$\[\]\/]/.test(keyCode)) {
+        showToast("Key cannot contain . # $ [ ] /");
+        return;
+      }
+
+      const customVal = document.getElementById("customExpiry").value;
+      let expiryMs = customVal ? new Date(customVal).getTime() : 0;
+      const now = Date.now();
+      if (!expiryMs || isNaN(expiryMs) || expiryMs <= now) {
+        const val = Math.max(1, parseInt(document.getElementById("durValue").value || "30", 10));
+        const unit = document.getElementById("durUnit").value;
+        const mult = unit === "hours" ? 3600000 : (unit === "minutes" ? 60000 : 86400000);
+        expiryMs = now + val * mult;
+      }
+
+      const calcDays = Math.max(1, Math.ceil((expiryMs - now) / 86400000));
+      const payload = {
+        active: true,
+        days: calcDays,
+        expiry_time: expiryMs,
+        device_id: "",
+        plan: document.getElementById("planNote").value.trim() || "VIP Plan",
+        created_at: now
+      };
+
+      try {
+        await keysRef.child(keyCode).set(payload);
+        showToast(`Key Created: ${keyCode}`);
+        document.getElementById("keyInput").value = "";
+      } catch (err) {
+        showToast("Failed: " + err.message);
+      }
+    }
+
+    function renderKeys() {
+      const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const entries = Object.entries(allKeysData).filter(([k, v]) => {
+        if (!v) return false;
+        const dev = (v.device_id || "").toLowerCase();
+        return k.toLowerCase().includes(q) || dev.includes(q);
+      });
+
+      const now = Date.now();
+      let total = 0, locked = 0, bad = 0;
+
+      Object.values(allKeysData).forEach(v => {
+        if (!v) return;
+        total++;
+        if (v.device_id) locked++;
+        const exp = v.expiry_time || (now + (v.days || 30) * 86400000);
+        if (v.active === false || now > exp) bad++;
+      });
+
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("boundCount").textContent = locked;
+      document.getElementById("expiredCount").textContent = bad;
+
+      const container = document.getElementById("keysList");
+      if (entries.length === 0) {
+        container.innerHTML = `<div style="color:#94a3b8;font-size:13px;">No keys yet. Create your first key above!</div>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(([key, item]) => {
+        const active = item.active !== false;
+        const expMs = item.expiry_time || (now + (item.days || 30) * 86400000);
+        const isExpired = now > expMs;
+        const daysLeft = Math.max(0, Math.ceil((expMs - now) / 86400000));
+        const expStr = new Date(expMs).toLocaleString();
+        const statusOk = active && !isExpired;
+
+        return `
+          <div class="key-item">
+            <div class="key-top">
+              <span class="key-code">${escapeHtml(key)}</span>
+              <span class="pill ${statusOk ? "pill-ok" : "pill-off"}">
+                ${!active ? "DISABLED" : (isExpired ? "EXPIRED" : `ACTIVE • ${daysLeft}d left`)}
+              </span>
+            </div>
+            <div class="key-meta">
+              Plan: <b>${escapeHtml(item.plan || "VIP")}</b> • Expires: <b>${escapeHtml(expStr)}</b><br/>
+              Device: <b>${escapeHtml(item.device_id ? item.device_id : "Unbound (Ready)")}</b>
+            </div>
+            <div class="key-actions">
+              <button class="btn btn-copy" onclick="copyKey('${escapeJs(key)}')">Copy</button>
+              <button class="btn btn-amber" onclick="resetDevice('${escapeJs(key)}')">Reset Device</button>
+              <button class="btn btn-green" onclick="toggleActive('${escapeJs(key)}', ${!active})">${!active ? "Enable" : "Disable"}</button>
+              <button class="btn btn-red" onclick="deleteKey('${escapeJs(key)}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function escapeJs(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function copyKey(key) {
+      navigator.clipboard?.writeText(key).catch(() => {});
+      showToast("Copied: " + key);
+    }
+
+    async function resetDevice(key) {
+      try {
+        await keysRef.child(key).update({ device_id: "" });
+        showToast("Device reset for " + key);
+      } catch (e) { showToast("Error: " + e.message); }
+    }
+
+    async function toggleActive(key, nextState) {
+      try {
+        await keysRef.child(key).update({ active: nextState });
+        showToast((nextState ? "Enabled: " : "Disabled: ") + key);
+      } catch (e) { showToast("Error: " + e.message); }
+    }
+
+    async function deleteKey(key) {
+      try {
+        await keysRef.child(key).remove();
+        showToast("Deleted: " + key);
+      } catch (e) { showToast("Error: " + e.message); }
+    }
+
+    syncCustomDateFromDuration();
+    initFirebase();
+  </script>
+</body>
+</html>
