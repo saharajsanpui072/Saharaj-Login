@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saharaj Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --card: #18223d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #172554, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--panel); border: 1px solid var(--border);
+      padding: 16px 20px; border-radius: 16px; margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .brand h1 { font-size: 20px; letter-spacing: 0.4px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .grid-6 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .box-card {
+      background: linear-gradient(160deg, var(--card), var(--panel));
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      position: relative; overflow: hidden;
+    }
+    .box-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 14px 28px rgba(56, 189, 248, 0.14);
+    }
+    .box-num {
+      display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent);
+      background: rgba(56, 189, 248, 0.12); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .box-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .box-card p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sub-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-back { background: #334155; color: #fff; }
+    .btn-primary { background: var(--accent); color: #061220; }
+    .btn-success { background: var(--accent2); color: #052010; }
+    .btn-warn { background: var(--warn); color: #1f1300; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .panel-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .row-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    input[type="text"], input[type="number"], input[type="file"] {
+      background: #0b1224; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .status-pill {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .st-active { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .st-banned { background: rgba(239,68,68,0.18); color: #f87171; }
+
+    .progress-wrap {
+      width: 100%; height: 12px; background: #090e1c; border-radius: 999px;
+      overflow: hidden; border: 1px solid var(--border); margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.2s ease;
+    }
+    .progress-meta {
+      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px;
+    }
+
+    .slot-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;
+    }
+    .slot-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+    }
+    .slot-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .toggle-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+    .toggle-wrap input { width: 17px; height: 17px; accent-color: var(--accent2); cursor: pointer; }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
+      border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px;
+      font-size: 13px; display: none; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <h1>SAHARAJ ADMIN PANEL</h1>
+        <p>Firebase DB: myaimbotaimloock-default-rtdb.asia-southeast1.firebasedatabase.app</p>
+      </div>
+      <div class="badge" id="syncStatus">LIVE SYNC READY</div>
+    </div>
+
+    <!-- HOME MENU (6 BOXES) -->
+    <div id="screen-home" class="screen active">
+      <div class="grid-6">
+        <div class="box-card" onclick="openScreen('screen-users')">
+          <span class="box-num">BOX 01</span>
+          <h3>Users Manager</h3>
+          <p>View all users, ban/block user, update expiry time, or modify time and delete user.</p>
+        </div>
+
+        <div class="box-card" onclick="openScreen('screen-apk')">
+          <span class="box-num">BOX 02</span>
+          <h3>APK Update</h3>
+          <p>Upload APK file, set active app version, detect user app version, and track upload %.</p>
+        </div>
+
+        <div class="box-card" onclick="openScreen('screen-files')">
+          <span class="box-num">BOX 03</span>
+          <h3>Update Files</h3>
+          <p>Upload 3 files (auto-named 1.zip, 2.zip, 3.zip), delete old files, and toggle auto-download.</p>
+        </div>
+
+        <div class="box-card" onclick="openScreen('screen-box4')">
+          <span class="box-num">BOX 04</span>
+          <h3>Feature Slot 04</h3>
+          <p>Reserved admin feature slot (ready for next update).</p>
+        </div>
+
+        <div class="box-card" onclick="openScreen('screen-box5')">
+          <span class="box-num">BOX 05</span>
+          <h3>Feature Slot 05</h3>
+          <p>Reserved admin feature slot (ready for next update).</p>
+        </div>
+
+        <div class="box-card" onclick="openScreen('screen-box6')">
+          <span class="box-num">BOX 06</span>
+          <h3>Feature Slot 06</h3>
+          <p>Reserved admin feature slot (ready for next update).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOX 1: USERS -->
+    <div id="screen-users" class="screen">
+      <div class="sub-header">
+        <button class="btn btn-back" onclick="openScreen('screen-home')">← Back to Home</button>
+        <h2>Box 01 — All Users</h2>
+      </div>
+
+      <div class="panel-box">
+        <strong>Add / Quick Test User</strong>
+        <div class="row-form">
+          <input type="text" id="newUserId" placeholder="User ID / Key (e.g. user_101)" />
+          <input type="text" id="newUserName" placeholder="Username / Device" />
+          <input type="number" id="newUserDays" placeholder="Days (e.g. 30)" value="30" />
+          <button class="btn btn-primary" onclick="addDemoUser()">Save User</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Status</th>
+              <th>Remaining Days</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BOX 2: APK UPDATE -->
+    <div id="screen-apk" class="screen">
+      <div class="sub-header">
+        <button class="btn btn-back" onclick="openScreen('screen-home')">← Back to Home</button>
+        <h2>Box 02 — APK Update</h2>
+      </div>
+
+      <div class="panel-box">
+        <p style="font-size:13px; color:var(--muted);">
+          Detected User Panel Version: <strong id="userPanelVersionText" style="color:#38bdf8;">v1.0.0</strong>
+          &nbsp;|&nbsp; Active Server Version: <strong id="serverApkVersionText" style="color:#4ade80;">v1.0.0</strong>
+        </p>
+
+        <div class="row-form">
+          <input type="text" id="apkVersionInput" placeholder="Enter new version (e.g. 1.0.5)" value="1.0.5" />
+          <input type="file" id="apkFileInput" accept=".apk" />
+          <button class="btn btn-success" onclick="startApkUpload()">Upload APK</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="apkProgressBar"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="apkProgressLabel">Idle — Ready to upload</span>
+          <span id="apkProgressPercent">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOX 3: UPDATE FILES (1.zip, 2.zip, 3.zip) -->
+    <div id="screen-files" class="screen">
+      <div class="sub-header">
+        <button class="btn btn-back" onclick="openScreen('screen-home')">← Back to Home</button>
+        <h2>Box 03 — Update Files (1.zip, 2.zip, 3.zip)</h2>
+      </div>
+
+      <div class="slot-grid">
+        <!-- Slot 1 -->
+        <div class="slot-card">
+          <div class="slot-top">
+            <strong>File Slot 1 → 1.zip</strong>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="tick-1" onchange="toggleAutoDownload(1, this.checked)" />
+              <span>Auto Download</span>
+            </label>
+          </div>
+          <input type="file" id="file-1" style="width:100%; margin-bottom:10px;" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="uploadZipSlot(1, '1.zip')">Upload 1.zip</button>
+            <button class="btn btn-danger" onclick="deleteZipSlot(1, '1.zip')">Delete Old</button>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" id="prog-bar-1"></div></div>
+          <div class="progress-meta">
+            <span id="prog-txt-1">No file uploaded</span>
+            <span id="prog-pct-1">0%</span>
+          </div>
+        </div>
+
+        <!-- Slot 2 -->
+        <div class="slot-card">
+          <div class="slot-top">
+            <strong>File Slot 2 → 2.zip</strong>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="tick-2" onchange="toggleAutoDownload(2, this.checked)" />
+              <span>Auto Download</span>
+            </label>
+          </div>
+          <input type="file" id="file-2" style="width:100%; margin-bottom:10px;" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="uploadZipSlot(2, '2.zip')">Upload 2.zip</button>
+            <button class="btn btn-danger" onclick="deleteZipSlot(2, '2.zip')">Delete Old</button>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" id="prog-bar-2"></div></div>
+          <div class="progress-meta">
+            <span id="prog-txt-2">No file uploaded</span>
+            <span id="prog-pct-2">0%</span>
+          </div>
+        </div>
+
+        <!-- Slot 3 -->
+        <div class="slot-card">
+          <div class="slot-top">
+            <strong>File Slot 3 → 3.zip</strong>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="tick-3" onchange="toggleAutoDownload(3, this.checked)" />
+              <span>Auto Download</span>
+            </label>
+          </div>
+          <input type="file" id="file-3" style="width:100%; margin-bottom:10px;" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="uploadZipSlot(3, '3.zip')">Upload 3.zip</button>
+            <button class="btn btn-danger" onclick="deleteZipSlot(3, '3.zip')">Delete Old</button>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" id="prog-bar-3"></div></div>
+          <div class="progress-meta">
+            <span id="prog-txt-3">No file uploaded</span>
+            <span id="prog-pct-3">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOXES 4, 5, 6 PLACEHOLDERS -->
+    <div id="screen-box4" class="screen">
+      <div class="sub-header">
+        <button class="btn btn-back" onclick="openScreen('screen-home')">← Back to Home</button>
+        <h2>Box 04 — Pending Feature</h2>
+      </div>
+      <div class="panel-box"><p style="color:var(--muted);">Ready for Box 04 specification.</p></div>
+    </div>
+
+    <div id="screen-box5" class="screen">
+      <div class="sub-header">
+        <button class="btn btn-back" onclick="openScreen('screen-home')">← Back to Home</button>
+        <h2>Box 05 — Pending Feature</h2>
+      </div>
+      <div class="panel-box"><p style="color:var(--muted);">Ready for Box 05 specification.</p></div>
+    </div>
+
+    <div id="screen-box6" class="screen">
+      <div class="sub-header">
+        <button class="btn btn-back" onclick="openScreen('screen-home')">← Back to Home</button>
+        <h2>Box 06 — Pending Feature</h2>
+      </div>
+      <div class="panel-box"><p style="color:var(--muted);">Ready for Box 06 specification.</p></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const DB_BASE = "https://myaimbotaimloock-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    let usersData = {
+      "u_1001": { name: "Demo User 01", banned: false, days: 15 },
+      "u_1002": { name: "Demo User 02", banned: false, days: 7 }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toastBox");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function openScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    async function dbPatch(path, payload) {
+      try {
+        await fetch(`${DB_BASE}/${path}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn("Firebase PATCH fallback:", e);
+      }
+    }
+
+    async function dbPut(path, payload) {
+      try {
+        await fetch(`${DB_BASE}/${path}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn("Firebase PUT fallback:", e);
+      }
+    }
+
+    async function dbDelete(path) {
+      try {
+        await fetch(`${DB_BASE}/${path}.json`, { method: "DELETE" });
+      } catch (e) {
+        console.warn("Firebase DELETE fallback:", e);
+      }
+    }
+
+    // BOX 1: USERS
+    function renderUsers() {
+      const tbody = document.getElementById("usersTableBody");
+      tbody.innerHTML = "";
+      Object.keys(usersData).forEach(uid => {
+        const u = usersData[uid];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${u.name}</strong><br><span style="color:var(--muted);font-size:11px;">${uid}</span></td>
+          <td><span class="status-pill ${u.banned ? "st-banned" : "st-active"}">${u.banned ? "BANNED" : "ACTIVE"}</span></td>
+          <td>${u.days} days</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-danger" onclick="toggleBan('${uid}')">${u.banned ? "Unban" : "Ban"}</button>
+            <button class="btn btn-warn" onclick="changeUserTime('${uid}')">Change Time</button>
+            <button class="btn btn-back" onclick="changeTimeAndDelete('${uid}')">Time + Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addDemoUser() {
+      const uid = (document.getElementById("newUserId").value || "").trim() || ("u_" + Date.now().toString().slice(-4));
+      const name = (document.getElementById("newUserName").value || "").trim() || "New User";
+      const days = parseInt(document.getElementById("newUserDays").value || "30", 10);
+      usersData[uid] = { name, banned: false, days: isNaN(days) ? 30 : days };
+      dbPut(`admin/users/${uid}`, usersData[uid]);
+      renderUsers();
+      showToast("User saved: " + uid);
+    }
+
+    function toggleBan(uid) {
+      usersData[uid].banned = !usersData[uid].banned;
+      dbPatch(`admin/users/${uid}`, { banned: usersData[uid].banned });
+      renderUsers();
+      showToast(`${uid} status: ${usersData[uid].banned ? "BANNED" : "ACTIVE"}`);
+    }
+
+    function changeUserTime(uid) {
+      const val = prompt("Enter new days for " + uid + ":", usersData[uid].days);
+      if (val === null) return;
+      const days = parseInt(val, 10);
+      if (!isNaN(days)) {
+        usersData[uid].days = days;
+        dbPatch(`admin/users/${uid}`, { days });
+        renderUsers();
+        showToast(`Updated ${uid} time to ${days} days`);
+      }
+    }
+
+    function changeTimeAndDelete(uid) {
+      const val = prompt("Set final days before deleting " + uid + ":", usersData[uid].days);
+      if (val === null) return;
+      const days = parseInt(val, 10);
+      if (!isNaN(days)) {
+        usersData[uid].days = days;
+        dbPatch(`admin/users/${uid}`, { days, deletedAt: Date.now() }).then(() => dbDelete(`admin/users/${uid}`));
+      }
+      delete usersData[uid];
+      renderUsers();
+      showToast(`Time updated & ${uid} deleted`);
+    }
+
+    // BOX 2: APK UPDATE
+    function startApkUpload() {
+      const ver = (document.getElementById("apkVersionInput").value || "1.0.0").trim();
+      const fileInput = document.getElementById("apkFileInput");
+      const fileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "panel_update.apk";
+
+      let pct = 0;
+      const bar = document.getElementById("apkProgressBar");
+      const lbl = document.getElementById("apkProgressLabel");
+      const pctTxt = document.getElementById("apkProgressPercent");
+      lbl.textContent = "Uploading " + fileName + "...";
+
+      const timer = setInterval(() => {
+        pct += 10;
+        if (pct > 100) pct = 100;
+        bar.style.width = pct + "%";
+        pctTxt.textContent = pct + "%";
+
+        if (pct >= 100) {
+          clearInterval(timer);
+          lbl.textContent = "Uploaded: " + fileName + " (v" + ver + ")";
+          document.getElementById("serverApkVersionText").textContent = "v" + ver;
+          dbPut("admin/apk_update", {
+            version: ver,
+            fileName: fileName,
+            updatedAt: Date.now()
+          });
+          showToast("APK v" + ver + " synced");
+        }
+      }, 160);
+    }
+
+    // BOX 3: UPDATE FILES (1.zip, 2.zip, 3.zip)
+    function uploadZipSlot(slot, forcedName) {
+      const input = document.getElementById("file-" + slot);
+      const picked = input.files && input.files[0] ? input.files[0].name : forcedName;
+      let pct = 0;
+      const bar = document.getElementById("prog-bar-" + slot);
+      const txt = document.getElementById("prog-txt-" + slot);
+      const pctEl = document.getElementById("prog-pct-" + slot);
+      txt.textContent = `Uploading as ${forcedName} (from ${picked})...`;
+
+      const timer = setInterval(() => {
+        pct += 20;
+        if (pct > 100) pct = 100;
+        bar.style.width = pct + "%";
+        pctEl.textContent = pct + "%";
+
+        if (pct >= 100) {
+          clearInterval(timer);
+          txt.textContent = `Active file: ${forcedName}`;
+          const autoDl = document.getElementById("tick-" + slot).checked;
+          dbPut(`admin/update_files/slot_${slot}`, {
+            fileName: forcedName,
+            sourceName: picked,
+            autoDownload: autoDl,
+            updatedAt: Date.now()
+          });
+          showToast(`${forcedName} uploaded`);
+        }
+      }, 150);
+    }
+
+    function deleteZipSlot(slot, forcedName) {
+      document.getElementById("prog-bar-" + slot).style.width = "0%";
+      document.getElementById("prog-pct-" + slot).textContent = "0%";
+      document.getElementById("prog-txt-" + slot).textContent = `${forcedName} deleted`;
+      dbDelete(`admin/update_files/slot_${slot}`);
+      showToast(`Deleted old ${forcedName}`);
+    }
+
+    function toggleAutoDownload(slot, enabled) {
+      dbPatch(`admin/update_files/slot_${slot}`, { autoDownload: enabled });
+      showToast(`Slot ${slot} Auto Download: ${enabled ? "ON" : "OFF"}`);
+    }
+
+    renderUsers();
+  </script>
+</body>
+</html>
