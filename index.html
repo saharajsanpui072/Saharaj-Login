@@ -125,7 +125,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>SAHARAJ ADMIN PANEL</h1>
-        <p>Firebase Storage: myaimbotaimloock.firebasestorage.app (Up to 200 MB Real Upload)</p>
+        <p>Supabase Storage + Firebase Realtime DB (Up to 200 MB Real Upload)</p>
       </div>
       <div class="badge" id="syncStatus">LIVE SYNC READY</div>
     </div>
@@ -140,7 +140,7 @@
         <div class="box-card" onclick="openScreen('screen-apk')">
           <span class="box-num">BOX 02</span>
           <h3>APK Update</h3>
-          <p>Upload APK up to 200 MB to Firebase Storage with real KB/MB progress & version sync.</p>
+          <p>Upload APK up to 200 MB to Supabase Storage with real KB/MB progress & version sync.</p>
         </div>
         <div class="box-card" onclick="openScreen('screen-files')">
           <span class="box-num">BOX 03</span>
@@ -221,7 +221,10 @@
 
   <script>
     const DB_BASE = "https://myaimbotaimloock-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const STORAGE_BUCKET = "myaimbotaimloock.firebasestorage.app";
+    const SUPABASE_URL = "https://kywmxvpsroskfpejqwnp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_59GX4618K6eMXkN8r-k9Aw_CQf8Brfy";
+    const SUPABASE_BUCKET = "saharaj-files";
+
     const TOTAL_SLOTS = 5;
     const MAX_BYTES = 200 * 1024 * 1024; // 200 MB
 
@@ -324,7 +327,7 @@
         const pct = document.getElementById("prog-pct-" + s);
         const tick = document.getElementById("tick-" + s);
         const resBox = document.getElementById("res-box-" + s);
-        const oldBox = document.getElementById("old-file-${s}") || document.getElementById("old-file-" + s);
+        const oldBox = document.getElementById("old-file-" + s);
         const histEl = document.getElementById("history-list-" + s);
 
         if (!bar) continue;
@@ -340,7 +343,7 @@
           pct.textContent = "0%";
           sz.textContent = fmtSize(st.sizeBytes || 0);
           txt.textContent = "Upload Failed";
-          setBanner(resBox, false, `FAILED: Could not upload "${st.sourceName || zName}". Check Firebase Storage Rules or file size (Max 200 MB).`);
+          setBanner(resBox, false, `FAILED: Could not upload "${st.sourceName || zName}". Check Supabase Bucket/Policies or size (Max 200 MB).`);
         } else {
           bar.style.width = "0%";
           pct.textContent = "0%";
@@ -366,7 +369,7 @@
       }
     }
 
-    function uploadToFirebaseStorageReal(storageObjectPath, file, onProgress, onDone) {
+    function uploadToSupabaseStorageReal(objectPath, file, onProgress, onDone) {
       if (!file) {
         onDone(false, "", "No file selected");
         return;
@@ -377,11 +380,15 @@
       }
 
       try {
-        const encodedName = encodeURIComponent(storageObjectPath);
-        const uploadUrl = `https://firebasestorage.googleapis.com/v0/b/${STORAGE_BUCKET}/o?name=${encodedName}`;
+        const cleanPath = objectPath.split("/").map(encodeURIComponent).join("/");
+        const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${encodeURIComponent(SUPABASE_BUCKET)}/${cleanPath}`;
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(SUPABASE_BUCKET)}/${cleanPath}?t=${Date.now()}`;
 
         const xhr = new XMLHttpRequest();
         xhr.open("POST", uploadUrl, true);
+        xhr.setRequestHeader("Authorization", `Bearer ${SUPABASE_KEY}`);
+        xhr.setRequestHeader("apikey", SUPABASE_KEY);
+        xhr.setRequestHeader("x-upsert", "true");
         xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
         xhr.timeout = 1800000;
 
@@ -396,22 +403,15 @@
 
         xhr.onload = function () {
           if (xhr.status >= 200 && xhr.status < 300) {
-            let downloadUrl = `https://firebasestorage.googleapis.com/v0/b/${STORAGE_BUCKET}/o/${encodedName}?alt=media`;
-            try {
-              const resp = JSON.parse(xhr.responseText || "{}");
-              if (resp.downloadTokens) {
-                downloadUrl += `&token=${resp.downloadTokens}`;
-              }
-            } catch (ignored) {}
             onProgress(file.size, file.size, 100);
-            onDone(true, downloadUrl, "Uploaded to Firebase Storage");
+            onDone(true, publicUrl, "Uploaded to Supabase Storage");
           } else {
-            onDone(false, "", "Storage upload failed (HTTP " + xhr.status + ")");
+            onDone(false, "", `Supabase error (HTTP ${xhr.status}): ${xhr.responseText || ""}`);
           }
         };
 
         xhr.onerror = function () {
-          onDone(false, "", "Network error uploading to Firebase Storage");
+          onDone(false, "", "Network error uploading to Supabase Storage");
         };
 
         xhr.ontimeout = function () {
@@ -579,15 +579,15 @@
       }
 
       lbl.textContent = "Uploading " + file.name + "...";
-      uploadToFirebaseStorageReal(
-        "saharaj_panel/apk/update.apk",
+      uploadToSupabaseStorageReal(
+        "apk/update.apk",
         file,
         function (loaded, total, pct) {
           bar.style.width = pct + "%";
           pctEl.textContent = pct + "%";
           szEl.textContent = `${(loaded / 1024).toFixed(1)} KB / ${(total / (1024 * 1024)).toFixed(2)} MB`;
         },
-        async function (ok, downloadUrl, msg) {
+        async function (ok, publicUrl, msg) {
           if (ok) {
             document.getElementById("serverApkVersionText").textContent = "v" + ver;
             lbl.textContent = "Completed: " + file.name;
@@ -595,7 +595,7 @@
             await dbPut("admin/apk_update", {
               version: ver,
               fileName: file.name,
-              url: downloadUrl,
+              url: publicUrl,
               sizeBytes: file.size,
               updatedAt: Date.now()
             });
@@ -647,15 +647,15 @@
 
       txt.textContent = `Uploading "${file.name}" as ${forcedName}...`;
 
-      uploadToFirebaseStorageReal(
-        `saharaj_panel/files/slot_${slot}/${forcedName}`,
+      uploadToSupabaseStorageReal(
+        `files/slot_${slot}/${forcedName}`,
         file,
         function (loaded, total, pct) {
           bar.style.width = pct + "%";
           pctEl.textContent = pct + "%";
           sz.textContent = `${(loaded / 1024).toFixed(1)} KB / ${(total / (1024 * 1024)).toFixed(2)} MB`;
         },
-        async function (ok, downloadUrl, msg) {
+        async function (ok, publicUrl, msg) {
           if (ok) {
             const previousFile = curState.sourceName
               ? {
@@ -679,7 +679,7 @@
             slotsState[slot] = {
               fileName: forcedName,
               sourceName: file.name,
-              url: downloadUrl,
+              url: publicUrl,
               sizeBytes: file.size,
               lastTime: stamp,
               lastStatus: "SUCCESS",
@@ -693,7 +693,7 @@
             await dbPut(`admin/update_files/slot_${slot}`, {
               fileName: forcedName,
               sourceName: file.name,
-              url: downloadUrl,
+              url: publicUrl,
               sizeBytes: file.size,
               lastTime: stamp,
               lastStatus: "SUCCESS",
