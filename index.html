@@ -29,28 +29,21 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; background: var(--panel); border: 1px solid var(--border);
       padding: 16px 20px; border-radius: 16px; margin-bottom: 18px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
     }
-    .brand h1 { font-size: 20px; letter-spacing: 0.4px; }
+    .brand h1 { font-size: 20px; }
     .brand p { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .badge {
       background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35);
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
     }
     .grid-6 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;
     }
     .box-card {
       background: linear-gradient(160deg, var(--card), var(--panel));
-      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
-      cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer;
     }
-    .box-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      box-shadow: 0 14px 28px rgba(56, 189, 248, 0.14);
-    }
+    .box-card:hover { border-color: var(--accent); }
     .box-num {
       display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent);
       background: rgba(56, 189, 248, 0.12); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
@@ -58,15 +51,13 @@
     .box-card h3 { font-size: 16px; margin-bottom: 6px; }
     .box-card p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
     .screen { display: none; }
-    .screen.active { display: block; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .screen.active { display: block; }
     .sub-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       margin-bottom: 16px; flex-wrap: wrap;
     }
     .btn {
-      border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600;
-      cursor: pointer;
+      border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .btn-back { background: #334155; color: #fff; }
     .btn-primary { background: var(--accent); color: #061220; }
@@ -74,8 +65,7 @@
     .btn-warn { background: var(--warn); color: #1f1300; }
     .btn-danger { background: var(--danger); color: #fff; }
     .panel-box {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; margin-bottom: 16px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px;
     }
     .row-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     input[type="text"], input[type="number"], input[type="file"] {
@@ -94,10 +84,10 @@
     }
     .progress-bar {
       height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #22c55e);
-      transition: width 0.2s ease;
+      transition: width 0.15s ease;
     }
     .progress-meta {
-      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px;
+      display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; gap: 8px; flex-wrap: wrap;
     }
     .slot-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;
@@ -108,18 +98,19 @@
     .slot-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .toggle-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
     .toggle-wrap input { width: 17px; height: 17px; accent-color: var(--accent2); cursor: pointer; }
-    .success-banner {
+    .result-banner {
       margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 12px;
-      background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3);
       display: none; word-break: break-all;
     }
+    .res-ok { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
+    .res-err { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); }
     .old-file-box {
       margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: 12px;
       background: #0d1528; color: #cbd5e1; border: 1px solid var(--border); word-break: break-all;
     }
     .history-box {
       margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border);
-      font-size: 11.5px; color: var(--muted); max-height: 110px; overflow-y: auto;
+      font-size: 11.5px; color: var(--muted);
     }
     .history-item { padding: 3px 0; }
     .toast {
@@ -134,7 +125,7 @@
     <div class="topbar">
       <div class="brand">
         <h1>SAHARAJ ADMIN PANEL</h1>
-        <p>Firebase DB: myaimbotaimloock-default-rtdb.asia-southeast1.firebasedatabase.app</p>
+        <p>Firebase Storage: myaimbotaimloock.firebasestorage.app (Up to 200 MB Real Upload)</p>
       </div>
       <div class="badge" id="syncStatus">LIVE SYNC READY</div>
     </div>
@@ -149,12 +140,12 @@
         <div class="box-card" onclick="openScreen('screen-apk')">
           <span class="box-num">BOX 02</span>
           <h3>APK Update</h3>
-          <p>Set APK direct download URL, app version, and track upload %.</p>
+          <p>Upload APK up to 200 MB to Firebase Storage with real KB/MB progress & version sync.</p>
         </div>
         <div class="box-card" onclick="openScreen('screen-files')">
           <span class="box-num">BOX 03</span>
           <h3>Update Files (1.zip – 5.zip)</h3>
-          <p>Set direct ZIP URL or file, see uploaded file name, old file, history & auto-download.</p>
+          <p>Upload up to 200 MB per slot with real KB/MB stats, old file & latest 3 history.</p>
         </div>
         <div class="box-card" onclick="openScreen('screen-box4')"><span class="box-num">BOX 04</span><h3>Feature Slot 04</h3><p>Reserved admin feature slot.</p></div>
         <div class="box-card" onclick="openScreen('screen-box5')"><span class="box-num">BOX 05</span><h3>Feature Slot 05</h3><p>Reserved admin feature slot.</p></div>
@@ -192,7 +183,7 @@
     <div id="screen-apk" class="screen">
       <div class="sub-header">
         <button class="btn btn-back" onclick="openScreen('screen-home')">← Back to Home</button>
-        <h2>Box 02 — APK Update</h2>
+        <h2>Box 02 — APK Update (Max 200 MB)</h2>
       </div>
       <div class="panel-box">
         <p style="font-size:13px; color:var(--muted);">
@@ -200,22 +191,23 @@
         </p>
         <div class="row-form">
           <input type="text" id="apkVersionInput" placeholder="Version (e.g. 1.0.5)" value="1.0.5" />
-          <input type="text" id="apkUrlInput" style="min-width:260px;" placeholder="Direct APK Download URL (https://...)" />
           <input type="file" id="apkFileInput" accept=".apk" />
-          <button class="btn btn-success" onclick="startApkUpload()">Sync APK Update</button>
+          <button class="btn btn-success" onclick="startRealApkUpload()">Upload APK</button>
         </div>
         <div class="progress-wrap"><div class="progress-bar" id="apkProgressBar"></div></div>
         <div class="progress-meta">
-          <span id="apkProgressLabel">Idle — Ready</span>
+          <span id="apkProgressLabel">Idle — Select APK (up to 200 MB)</span>
+          <span id="apkSizeStats">0 KB / 0 MB</span>
           <span id="apkProgressPercent">0%</span>
         </div>
+        <div class="result-banner" id="apkResultBanner"></div>
       </div>
     </div>
 
     <div id="screen-files" class="screen">
       <div class="sub-header">
         <button class="btn btn-back" onclick="openScreen('screen-home')">← Back to Home</button>
-        <h2>Box 03 — Update Files (1.zip – 5.zip)</h2>
+        <h2>Box 03 — Update Files (1.zip – 5.zip | Max 200 MB)</h2>
       </div>
       <div class="slot-grid" id="zipSlotsContainer"></div>
     </div>
@@ -229,7 +221,9 @@
 
   <script>
     const DB_BASE = "https://myaimbotaimloock-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const STORAGE_BUCKET = "myaimbotaimloock.firebasestorage.app";
     const TOTAL_SLOTS = 5;
+    const MAX_BYTES = 200 * 1024 * 1024; // 200 MB
 
     let usersData = {
       "u_1001": { name: "Demo User 01", banned: false, days: 15 },
@@ -242,10 +236,19 @@
         fileName: i + ".zip",
         sourceName: "",
         url: "",
+        sizeBytes: 0,
+        lastStatus: "",
         oldFile: null,
         autoDownload: false,
         history: []
       };
+    }
+
+    function fmtSize(bytes) {
+      const b = Number(bytes) || 0;
+      const kb = b / 1024;
+      const mb = b / (1024 * 1024);
+      return `${kb.toFixed(1)} KB (${mb.toFixed(2)} MB)`;
     }
 
     function nowTimeStr() {
@@ -258,12 +261,19 @@
       t.textContent = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3000);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
     }
 
     function openScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
+    }
+
+    function setBanner(el, ok, text) {
+      if (!el) return;
+      el.style.display = "block";
+      el.className = "result-banner " + (ok ? "res-ok" : "res-err");
+      el.textContent = text;
     }
 
     function buildZipSlotsUI() {
@@ -281,21 +291,21 @@
               <span>Auto Download</span>
             </label>
           </div>
-          <input type="text" id="url-${s}" style="width:100%; margin-bottom:8px;" placeholder="Direct ZIP URL (https://...)" />
           <input type="file" id="file-${s}" style="width:100%; margin-bottom:10px;" />
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="uploadZipSlot(${s}, '${zName}')">Upload ${zName}</button>
+            <button class="btn btn-primary" onclick="startRealZipUpload(${s}, '${zName}')">Upload ${zName}</button>
             <button class="btn btn-danger" onclick="deleteZipSlot(${s}, '${zName}')">Delete Old</button>
           </div>
           <div class="progress-wrap"><div class="progress-bar" id="prog-bar-${s}"></div></div>
           <div class="progress-meta">
-            <span id="prog-txt-${s}">No file uploaded</span>
+            <span id="prog-txt-${s}">Idle (Max 200 MB)</span>
+            <span id="prog-size-${s}">0 KB / 0 MB</span>
             <span id="prog-pct-${s}">0%</span>
           </div>
-          <div class="success-banner" id="success-box-${s}"></div>
+          <div class="result-banner" id="res-box-${s}"></div>
           <div class="old-file-box" id="old-file-${s}">Old File: None</div>
           <div class="history-box">
-            <strong>Upload History:</strong>
+            <strong>Latest 3 Uploads:</strong>
             <div id="history-list-${s}">No upload history yet.</div>
           </div>
         `;
@@ -310,44 +320,107 @@
         const zName = s + ".zip";
         const bar = document.getElementById("prog-bar-" + s);
         const txt = document.getElementById("prog-txt-" + s);
+        const sz = document.getElementById("prog-size-" + s);
         const pct = document.getElementById("prog-pct-" + s);
         const tick = document.getElementById("tick-" + s);
-        const urlInp = document.getElementById("url-" + s);
-        const succBox = document.getElementById("success-box-" + s);
-        const oldBox = document.getElementById("old-file-" + s);
+        const resBox = document.getElementById("res-box-" + s);
+        const oldBox = document.getElementById("old-file-${s}") || document.getElementById("old-file-" + s);
         const histEl = document.getElementById("history-list-" + s);
 
         if (!bar) continue;
         tick.checked = Boolean(st.autoDownload);
-        if (st.url && !urlInp.value) urlInp.value = st.url;
 
-        if (st.sourceName || st.url) {
+        if (st.lastStatus === "SUCCESS") {
           bar.style.width = "100%";
           pct.textContent = "100%";
-          txt.textContent = "Active: " + zName + (st.sourceName ? " (" + st.sourceName + ")" : "");
-          succBox.style.display = "block";
-          succBox.textContent = "Success: Synced \"" + (st.sourceName || zName) + "\" as " + zName + (st.url ? " | URL ready" : " | Add URL for user download");
+          sz.textContent = fmtSize(st.sizeBytes || 0);
+          txt.textContent = "Uploaded: " + (st.sourceName || zName);
+          setBanner(resBox, true, `SUCCESS: Uploaded "${st.sourceName || zName}" as ${zName} (${fmtSize(st.sizeBytes || 0)})`);
+        } else if (st.lastStatus === "FAILED") {
+          pct.textContent = "0%";
+          sz.textContent = fmtSize(st.sizeBytes || 0);
+          txt.textContent = "Upload Failed";
+          setBanner(resBox, false, `FAILED: Could not upload "${st.sourceName || zName}". Check Firebase Storage Rules or file size (Max 200 MB).`);
         } else {
           bar.style.width = "0%";
           pct.textContent = "0%";
-          txt.textContent = "No file uploaded";
-          succBox.style.display = "none";
+          sz.textContent = "0 KB / 0 MB";
+          txt.textContent = "Idle (Max 200 MB)";
+          resBox.style.display = "none";
         }
 
         if (st.oldFile && st.oldFile.sourceName) {
-          oldBox.textContent = "Old File: " + st.oldFile.sourceName + " (as " + zName + ") — " + (st.oldFile.time || "");
+          oldBox.textContent = `Old File: ${st.oldFile.sourceName} (${fmtSize(st.oldFile.sizeBytes || 0)}) — ${st.oldFile.time || ""}`;
         } else {
           oldBox.textContent = "Old File: None";
         }
 
-        const histArr = Array.isArray(st.history) ? st.history : [];
-        if (histArr.length === 0) {
+        const latestThree = (Array.isArray(st.history) ? st.history : []).slice(-3).reverse();
+        if (latestThree.length === 0) {
           histEl.innerHTML = "<div class='history-item'>No upload history yet.</div>";
         } else {
-          histEl.innerHTML = histArr.slice().reverse().map(item =>
-            `<div class="history-item">• <b>${item.sourceName}</b> → ${item.fileName} <span style="color:#64748b;">(${item.time})</span></div>`
+          histEl.innerHTML = latestThree.map(item =>
+            `<div class="history-item">• <b>${item.sourceName}</b> → ${item.fileName} (${fmtSize(item.sizeBytes || 0)}) <span style="color:#64748b;">[${item.time}]</span></div>`
           ).join("");
         }
+      }
+    }
+
+    function uploadToFirebaseStorageReal(storageObjectPath, file, onProgress, onDone) {
+      if (!file) {
+        onDone(false, "", "No file selected");
+        return;
+      }
+      if (file.size > MAX_BYTES) {
+        onDone(false, "", "File exceeds 200 MB limit");
+        return;
+      }
+
+      try {
+        const encodedName = encodeURIComponent(storageObjectPath);
+        const uploadUrl = `https://firebasestorage.googleapis.com/v0/b/${STORAGE_BUCKET}/o?name=${encodedName}`;
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", uploadUrl, true);
+        xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+        xhr.timeout = 1800000;
+
+        xhr.upload.onprogress = function (e) {
+          if (e.lengthComputable) {
+            const pct = Math.min(100, Math.round((e.loaded / e.total) * 100));
+            onProgress(e.loaded, e.total, pct);
+          } else {
+            onProgress(0, file.size, 0);
+          }
+        };
+
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            let downloadUrl = `https://firebasestorage.googleapis.com/v0/b/${STORAGE_BUCKET}/o/${encodedName}?alt=media`;
+            try {
+              const resp = JSON.parse(xhr.responseText || "{}");
+              if (resp.downloadTokens) {
+                downloadUrl += `&token=${resp.downloadTokens}`;
+              }
+            } catch (ignored) {}
+            onProgress(file.size, file.size, 100);
+            onDone(true, downloadUrl, "Uploaded to Firebase Storage");
+          } else {
+            onDone(false, "", "Storage upload failed (HTTP " + xhr.status + ")");
+          }
+        };
+
+        xhr.onerror = function () {
+          onDone(false, "", "Network error uploading to Firebase Storage");
+        };
+
+        xhr.ontimeout = function () {
+          onDone(false, "", "Upload timed out");
+        };
+
+        xhr.send(file);
+      } catch (err) {
+        onDone(false, "", err.message || "Upload error");
       }
     }
 
@@ -393,10 +466,6 @@
         const remoteApk = await dbGet("admin/apk_update");
         if (remoteApk && remoteApk.version) {
           document.getElementById("serverApkVersionText").textContent = "v" + remoteApk.version;
-          if (remoteApk.url) document.getElementById("apkUrlInput").value = remoteApk.url;
-          document.getElementById("apkProgressLabel").textContent = "Active: " + (remoteApk.fileName || "APK") + " (v" + remoteApk.version + ")";
-          document.getElementById("apkProgressBar").style.width = "100%";
-          document.getElementById("apkProgressPercent").textContent = "100%";
         }
 
         const remoteFiles = await dbGet("admin/update_files");
@@ -408,9 +477,11 @@
                 fileName: slotObj.fileName || (s + ".zip"),
                 sourceName: slotObj.sourceName || "",
                 url: slotObj.url || "",
+                sizeBytes: Number(slotObj.sizeBytes || 0),
+                lastStatus: slotObj.lastStatus || "",
                 oldFile: slotObj.oldFile || null,
                 autoDownload: Boolean(slotObj.autoDownload),
-                history: Array.isArray(slotObj.history) ? slotObj.history : []
+                history: Array.isArray(slotObj.history) ? slotObj.history.slice(-3) : []
               };
             }
           }
@@ -484,118 +555,197 @@
       showToast(`SUCCESS: Deleted ${uid}`);
     }
 
-    function startApkUpload() {
+    function startRealApkUpload() {
       const ver = (document.getElementById("apkVersionInput").value || "1.0.0").trim();
-      const urlVal = (document.getElementById("apkUrlInput").value || "").trim();
       const fileInput = document.getElementById("apkFileInput");
-      const fileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "panel_update.apk";
-
-      let pct = 0;
+      const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
       const bar = document.getElementById("apkProgressBar");
       const lbl = document.getElementById("apkProgressLabel");
-      const pctTxt = document.getElementById("apkProgressPercent");
-      lbl.textContent = "Syncing " + fileName + "...";
+      const szEl = document.getElementById("apkSizeStats");
+      const pctEl = document.getElementById("apkProgressPercent");
+      const banner = document.getElementById("apkResultBanner");
 
-      const timer = setInterval(async () => {
-        pct += 25;
-        if (pct > 100) pct = 100;
-        bar.style.width = pct + "%";
-        pctTxt.textContent = pct + "%";
+      if (!file) {
+        bar.style.width = "0%";
+        pctEl.textContent = "0%";
+        setBanner(banner, false, "FAILED: Please select an APK file first.");
+        return;
+      }
+      if (file.size > MAX_BYTES) {
+        bar.style.width = "0%";
+        pctEl.textContent = "0%";
+        setBanner(banner, false, "FAILED: APK exceeds 200 MB maximum limit.");
+        return;
+      }
 
-        if (pct >= 100) {
-          clearInterval(timer);
-          await dbPut("admin/apk_update", {
-            version: ver,
-            fileName: fileName,
-            url: urlVal,
-            updatedAt: Date.now()
-          });
-          document.getElementById("serverApkVersionText").textContent = "v" + ver;
-          lbl.textContent = "SUCCESS: Synced " + fileName + " (v" + ver + ")";
-          showToast("SUCCESS: APK v" + ver + " synced");
+      lbl.textContent = "Uploading " + file.name + "...";
+      uploadToFirebaseStorageReal(
+        "saharaj_panel/apk/update.apk",
+        file,
+        function (loaded, total, pct) {
+          bar.style.width = pct + "%";
+          pctEl.textContent = pct + "%";
+          szEl.textContent = `${(loaded / 1024).toFixed(1)} KB / ${(total / (1024 * 1024)).toFixed(2)} MB`;
+        },
+        async function (ok, downloadUrl, msg) {
+          if (ok) {
+            document.getElementById("serverApkVersionText").textContent = "v" + ver;
+            lbl.textContent = "Completed: " + file.name;
+            setBanner(banner, true, "SUCCESS: Uploaded " + file.name + " (v" + ver + ", " + fmtSize(file.size) + ")");
+            await dbPut("admin/apk_update", {
+              version: ver,
+              fileName: file.name,
+              url: downloadUrl,
+              sizeBytes: file.size,
+              updatedAt: Date.now()
+            });
+            showToast("SUCCESS: APK uploaded");
+          } else {
+            bar.style.width = "0%";
+            pctEl.textContent = "0%";
+            lbl.textContent = "Failed";
+            setBanner(banner, false, "FAILED: " + msg);
+            showToast("FAILED: APK upload failed");
+          }
         }
-      }, 100);
+      );
     }
 
-    function uploadZipSlot(slot, forcedName) {
+    function startRealZipUpload(slot, forcedName) {
       const input = document.getElementById("file-" + slot);
-      const urlInp = document.getElementById("url-" + slot);
-      const picked = input.files && input.files[0] ? input.files[0].name : forcedName;
-      const directUrl = (urlInp && urlInp.value ? urlInp.value : (slotsState[slot] && slotsState[slot].url ? slotsState[slot].url : "")).trim();
-
-      let pct = 0;
+      const file = input.files && input.files[0] ? input.files[0] : null;
       const bar = document.getElementById("prog-bar-" + slot);
       const txt = document.getElementById("prog-txt-" + slot);
+      const sz = document.getElementById("prog-size-" + slot);
       const pctEl = document.getElementById("prog-pct-" + slot);
-      txt.textContent = `Syncing "${picked}" as ${forcedName}...`;
+      const resBox = document.getElementById("res-box-" + slot);
 
-      const timer = setInterval(async () => {
-        pct += 25;
-        if (pct > 100) pct = 100;
-        bar.style.width = pct + "%";
-        pctEl.textContent = pct + "%";
+      const curState = slotsState[slot] || { history: [] };
+      const stamp = nowTimeStr();
 
-        if (pct >= 100) {
-          clearInterval(timer);
-          const curState = slotsState[slot] || { history: [] };
-          const stamp = nowTimeStr();
-          const nowTs = Date.now();
+      if (!file) {
+        bar.style.width = "0%";
+        pctEl.textContent = "0%";
+        sz.textContent = "0 KB / 0 MB";
+        txt.textContent = "No file selected";
+        slotsState[slot].lastStatus = "FAILED";
+        setBanner(resBox, false, "FAILED: Please choose a file (up to 200 MB) for " + forcedName);
+        return;
+      }
 
-          const previousFile = curState.sourceName
-            ? { sourceName: curState.sourceName, fileName: forcedName, time: curState.lastTime || stamp }
-            : curState.oldFile;
+      if (file.size > MAX_BYTES) {
+        bar.style.width = "0%";
+        pctEl.textContent = "0%";
+        sz.textContent = fmtSize(file.size);
+        txt.textContent = "Exceeds 200 MB";
+        slotsState[slot].lastStatus = "FAILED";
+        slotsState[slot].sourceName = file.name;
+        slotsState[slot].sizeBytes = file.size;
+        setBanner(resBox, false, "FAILED: \"" + file.name + "\" exceeds 200 MB limit.");
+        return;
+      }
 
-          const updatedHistory = Array.isArray(curState.history) ? curState.history.slice() : [];
-          updatedHistory.push({ sourceName: picked, fileName: forcedName, time: stamp });
+      txt.textContent = `Uploading "${file.name}" as ${forcedName}...`;
 
-          const autoDl = document.getElementById("tick-" + slot).checked;
+      uploadToFirebaseStorageReal(
+        `saharaj_panel/files/slot_${slot}/${forcedName}`,
+        file,
+        function (loaded, total, pct) {
+          bar.style.width = pct + "%";
+          pctEl.textContent = pct + "%";
+          sz.textContent = `${(loaded / 1024).toFixed(1)} KB / ${(total / (1024 * 1024)).toFixed(2)} MB`;
+        },
+        async function (ok, downloadUrl, msg) {
+          if (ok) {
+            const previousFile = curState.sourceName
+              ? {
+                  sourceName: curState.sourceName,
+                  fileName: forcedName,
+                  sizeBytes: curState.sizeBytes || 0,
+                  time: curState.lastTime || stamp
+                }
+              : curState.oldFile;
 
-          slotsState[slot] = {
-            fileName: forcedName,
-            sourceName: picked,
-            url: directUrl,
-            lastTime: stamp,
-            oldFile: previousFile || null,
-            autoDownload: autoDl,
-            history: updatedHistory
-          };
+            const hist = Array.isArray(curState.history) ? curState.history.slice() : [];
+            hist.push({
+              sourceName: file.name,
+              fileName: forcedName,
+              sizeBytes: file.size,
+              time: stamp
+            });
+            const latest3 = hist.slice(-3);
+            const autoDl = document.getElementById("tick-" + slot).checked;
 
-          renderAllSlotsUI();
+            slotsState[slot] = {
+              fileName: forcedName,
+              sourceName: file.name,
+              url: downloadUrl,
+              sizeBytes: file.size,
+              lastTime: stamp,
+              lastStatus: "SUCCESS",
+              oldFile: previousFile || null,
+              autoDownload: autoDl,
+              history: latest3
+            };
 
-          await dbPut(`admin/update_files/slot_${slot}`, {
-            fileName: forcedName,
-            sourceName: picked,
-            url: directUrl,
-            lastTime: stamp,
-            oldFile: previousFile || null,
-            autoDownload: autoDl,
-            history: updatedHistory,
-            updatedAt: nowTs
-          });
+            renderAllSlotsUI();
 
-          showToast(`SUCCESS: Synced "${picked}" as ${forcedName}`);
+            await dbPut(`admin/update_files/slot_${slot}`, {
+              fileName: forcedName,
+              sourceName: file.name,
+              url: downloadUrl,
+              sizeBytes: file.size,
+              lastTime: stamp,
+              lastStatus: "SUCCESS",
+              oldFile: previousFile || null,
+              autoDownload: autoDl,
+              history: latest3,
+              updatedAt: Date.now()
+            });
+
+            showToast(`SUCCESS: ${forcedName} uploaded`);
+          } else {
+            bar.style.width = "0%";
+            pctEl.textContent = "0%";
+            txt.textContent = "Upload Failed";
+            slotsState[slot] = {
+              ...curState,
+              sourceName: file.name,
+              sizeBytes: file.size,
+              lastStatus: "FAILED"
+            };
+            setBanner(resBox, false, `FAILED: ${msg} ("${file.name}" -> ${forcedName})`);
+            showToast(`FAILED: ${forcedName} upload failed`);
+          }
         }
-      }, 100);
+      );
     }
 
     async function deleteZipSlot(slot, forcedName) {
       const curState = slotsState[slot] || {};
       const prev = curState.sourceName
-        ? { sourceName: curState.sourceName, fileName: forcedName, time: curState.lastTime || nowTimeStr() }
+        ? {
+            sourceName: curState.sourceName,
+            fileName: forcedName,
+            sizeBytes: curState.sizeBytes || 0,
+            time: curState.lastTime || nowTimeStr()
+          }
         : curState.oldFile;
 
       slotsState[slot] = {
         fileName: forcedName,
         sourceName: "",
         url: "",
+        sizeBytes: 0,
+        lastStatus: "",
         oldFile: prev || null,
         autoDownload: Boolean(document.getElementById("tick-" + slot).checked),
-        history: Array.isArray(curState.history) ? curState.history : []
+        history: Array.isArray(curState.history) ? curState.history.slice(-3) : []
       };
 
       renderAllSlotsUI();
       await dbDelete(`admin/update_files/slot_${slot}`);
-      showToast(`SUCCESS: Deleted active ${forcedName}`);
+      showToast(`SUCCESS: Deleted ${forcedName}`);
     }
 
     async function toggleAutoDownload(slot, enabled) {
